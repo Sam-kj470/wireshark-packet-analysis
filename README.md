@@ -63,8 +63,3 @@ The capture files recorded an interactive File Transfer Protocol (FTP) transacti
 ### Recommended System Improvements
 - **Enforce Encrypted Transfers:** Deprecate the use of plaintext port 21 FTP across the network segment. Update assets to require encrypted alternatives such as SFTP or FTPS.
 - **Implement Application Rate-Limiting:** Configure the host access controls to block connection sockets that trigger consecutive `530` login failure statuses within a tight timeframe.
-
----
-
-## 🤝 Maintainers
-This repository is managed independently as a networking and packet analysis homelab project. Feel free to open an issue or drop a suggestion in the repository tracking tab if you have questions about the data filters used!
