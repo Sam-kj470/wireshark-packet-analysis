@@ -2,13 +2,13 @@ wireshark-packet-analysis
 Network traffic analysis and protocol investigation using Wireshark.
 # Wireshark Packet Analysis Project
 
-## What this Project Does
-This project demonstrates the collection, protocol inspection, and structural analysis of live network traffic using **Wireshark**. By applying targeted display filters and evaluating conversation statistics, I tracked communications across local network interfaces (`Ethernet0` and `Ethernet1`) to evaluate packet structures, domain name resolutions, and transport-layer behaviors.
+What this Project Does
+This project demonstrates the collection, protocol inspection, and structural analysis of live network traffic using **Wireshark**. By applying targeted display filters and evaluating conversation statistics, I tracked communications across local network interfaces Ethernet 0 and Ehternet 1 to evaluate packet structures, domain name resolutions, and transport-layer behaviors.
 
-## Why it is Useful
+Why it is Useful
 Understanding how raw network packets interact is the foundation of network administration, troubleshooting, and basic system audits. This project highlights my practical ability to use Wireshark to cut through background network noise, isolate specific protocols, and read structural packet frames to confirm whether applications are communicating successfully and securely.
 
-## How to Get Started
+How to Get Started
 To review the data and logs explored in this packet analysis:
 1. Clone this repository to your local computer.
 2. Ensure you have **Wireshark (v3.4.4 or newer)** installed.
@@ -16,14 +16,14 @@ To review the data and logs explored in this packet analysis:
 
 ---
 
-## Network Capture Context & Protocol Dissection
+# Network Capture Context & Protocol Dissection
 
-###Captured System Specifications
+# Captured System Specifications
 - **Operating System:** 64-bit Windows 10 (Build 19042)
 - **Host Hardware Profile:** Intel(R) Core(TM) i5-3570 CPU @ 3.40GHz
 - **Capture Engine:** Dumpcap via Wireshark 3.4.4
 
-###Mapped Protocol Hierarchies
+# Mapped Protocol Hierarchies
 
 A complete filter pass of the capture logs revealed the following network layers in active operation:
 
@@ -33,7 +33,7 @@ A complete filter pass of the capture logs revealed the following network layers
 
 ---
 
-##Applied Display Filters
+## Applied Display Filters
 
 The following display filters were utilized to isolate and investigate specific traffic segments:
 
@@ -43,7 +43,7 @@ icmp or (udp and !(host 10.10.1.55))
 ```
 
 ```bash
-# Target local multicast service discovery loops on the default SSDP port
+Target local multicast service discovery loops on the default SSDP port
 udp.port == 1900 && ip.dst == 239.255.255.250
 ```
 
