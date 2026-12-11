@@ -1,65 +1,81 @@
-wireshark-packet-analysis
-Network traffic analysis and protocol investigation using Wireshark.
-# Wireshark Packet Analysis Project
+Wireshark Packet Analysis
 
-What this Project Does
-This project demonstrates the collection, protocol inspection, and structural analysis of live network traffic using **Wireshark**. By applying targeted display filters and evaluating conversation statistics, I tracked communications across local network interfaces Ethernet 0 and Ehternet 1 to evaluate packet structures, domain name resolutions, and transport-layer behaviors.
+Network traffic capture and protocol analysis using Wireshark.
 
-Why it is Useful
-Understanding how raw network packets interact is the foundation of network administration, troubleshooting, and basic system audits. This project highlights my practical ability to use Wireshark to cut through background network noise, isolate specific protocols, and read structural packet frames to confirm whether applications are communicating successfully and securely.
+Overview
 
-How to Get Started
-To review the data and logs explored in this packet analysis:
-1. Clone this repository to your local computer.
-2. Ensure you have **Wireshark (v3.4.4 or newer)** installed.
-3. Open the capture logs located in the `/pcaps` directory to review the live packet sequences.
+In this project I captured live network traffic and analyzed it in Wireshark. I used display filters and conversation statistics to track traffic across two network interfaces (Ethernet0 and Ethernet1), look at packet structure, follow DNS lookups and check how transport-layer connections behaved.
 
----
+During the analysis I found an FTP login attempt sent in cleartext, which I documented along with recommendations to fix it.
 
-# Network Capture Context & Protocol Dissection
+Goal
+Capture real network traffic and separate useful traffic from background noise
+Identify which protocols were active on the network
+Read packet details to confirm whether applications were communicating successfully and securely
+Find and document any insecure or unusual traffic
+Capture Setup
+Operating system: Windows 10 (64-bit)
+Capture tool: Wireshark 3.4.4 (Dumpcap)
+Interfaces captured: Ethernet0 and Ethernet1
+Repository Contents
+pcaps/ - The three capture files used in this analysis
+README.md - Project overview, filters used and findings
+How to Review the Captures
+Clone this repository.
+Install Wireshark 3.4.4 or newer.
+Open any of the capture files in the pcaps/ folder.
+Apply the display filters listed below to follow the same analysis.
+Protocols Identified
 
-# Captured System Specifications
-- **Operating System:** 64-bit Windows 10 (Build 19042)
-- **Host Hardware Profile:** Intel(R) Core(TM) i5-3570 CPU @ 3.40GHz
-- **Capture Engine:** Dumpcap via Wireshark 3.4.4
+Looking through the protocol hierarchy, I found these main types of traffic:
 
-# Mapped Protocol Hierarchies
+SSH (Encrypted Remote Sessions)
+A Python client using paramiko 2.7.2 connected to remote servers running OpenSSH 8.3p1 on Ubuntu.
+The packets show the key exchange and cipher negotiation completing successfully.
+Algorithms seen: curve25519-sha256 for key exchange, and chacha20-poly1305 and aes256-gcm for encryption.
+HTTP and DNS (Web Traffic and Name Resolution)
+Normal outbound web traffic with DNS queries resolving domain names to IP addresses.
+Requests went out to public sites and content delivery networks, including google.com, bbc.com and hearstapps.com.
+SSDP (Local Device Discovery)
+Local devices sending Simple Service Discovery Protocol multicast messages (M-SEARCH * HTTP/1.1) to 239.255.255.250 on UDP port 1900.
+This is normal background traffic from devices looking for services on the local network.
+Display Filters Used
 
-A complete filter pass of the capture logs revealed the following network layers in active operation:
+Show ICMP traffic, plus UDP traffic that does not involve host 10.10.1.55:
 
-1. **Encrypted Remote Sessions (SSH-2.0):** Python-based `paramiko_2.7.2` clients establishing connections with remote servers running `OpenSSH_8.3p1 Ubuntu`. The packets log the successful negotiation of keys and ciphers (`curve25519-sha256`, `chacha20-poly1305`, and `aes256-gcm`).
-2. **Web Content & Domain Routing (HTTP / DNS):** Standard outbound traffic resolving addresses through Top-Level Domain registries. The capture maps local requests out to global delivery networks, including `://google.com`, `://bbc.com`, and `://hearstapps.com`.
-3. **Local Hardware Configuration (SSDP):** Local devices using the Simple Service Discovery Protocol to broadcast multicast discovery messages (`M-SEARCH * HTTP/1.1`) over `239.255.255.250:1900`.
-
----
-
-## Applied Display Filters
-
-The following display filters were utilized to isolate and investigate specific traffic segments:
-
-```bash
-# Isolate ICMP diagnostic packets while filtering out noise from the suspicious target host
 icmp or (udp and !(host 10.10.1.55))
-```
 
-```bash
-Target local multicast service discovery loops on the default SSDP port
+Show SSDP multicast discovery traffic:
+
 udp.port == 1900 && ip.dst == 239.255.255.250
-```
 
----
+Show FTP traffic:
 
-##Detailed Analysis of Traffic Anomalies
+ftp
+Finding: Cleartext FTP Login Attempt
 
-During the analysis of traffic frames on the secondary interface link (`Ethernet1`), an insecure application layer exchange was documented.
+While going through the traffic on the Ethernet1 interface, I found an FTP session between a Windows client and the host 10.10.1.55 on port 21.
 
-### Incident Tracking: Cleartext FTP Authentication Breakdown
-The capture files recorded an interactive File Transfer Protocol (FTP) transaction involving the host `DESKTOP-HCEJVJ5` and the target machine `10.10.1.55` on standard unencrypted port 21. Because the session lacks a TLS cryptographic wrapper, all text variables passed through the stream were completely exposed to the wire:
+FTP on port 21 has no encryption, so everything sent in the session, including login details, can be read by anyone capturing the traffic.
 
-1. **User Identity Flag:** The client broadcast a plaintext user verification instruction to `10.10.1.55`: `USER test02`.
-2. **Abnormal Password Input:** The client immediately followed up by passing an unusually long, repetitive character padding string as a password credential: `PASS testfgfyttrutdhfutghooohhfhhf...`.
-3. **Server Rejection:** The destination application at `10.10.1.55` flags the anomalous parameters and completely blocks access to the account, returning a `530 User cannot log in.` server error status.
+What the capture showed:
 
-### Recommended System Improvements
-- **Enforce Encrypted Transfers:** Deprecate the use of plaintext port 21 FTP across the network segment. Update assets to require encrypted alternatives such as SFTP or FTPS.
-- **Implement Application Rate-Limiting:** Configure the host access controls to block connection sockets that trigger consecutive `530` login failure statuses within a tight timeframe.
+Username sent in cleartext: The client sent USER test02 to 10.10.1.55.
+Unusual password: The client then sent a long string of random, repeated characters as the password (PASS testfgfyttrutdhfutg...). This looks more like junk or test input than a real password.
+Login rejected: The server at 10.10.1.55 refused the login and replied with 530 User cannot log in.
+
+Even though the login failed, this shows that any valid username and password sent over this FTP service would be exposed in plain text.
+
+Recommendations
+Stop using plain FTP: Disable FTP on port 21 on this network segment and move to encrypted options such as SFTP or FTPS.
+Limit repeated failed logins: Configure the server or host firewall to block or slow down clients that cause several 530 login failures in a short period of time.
+Monitor for cleartext protocols: Regularly check captures or network logs for protocols that send credentials without encryption, such as FTP, Telnet and plain HTTP logins.
+What I Learned
+How to capture traffic and use display filters to focus on what matters
+How to use the protocol hierarchy and conversation statistics to understand a capture
+What a normal SSH key exchange looks like at the packet level
+How to tell normal background traffic (such as SSDP) apart from traffic worth investigating
+Why cleartext protocols like FTP are a real security risk, even when a login fails
+Note
+
+All traffic was captured in a lab environment. The FTP account shown is a test account and no real credentials are included.
