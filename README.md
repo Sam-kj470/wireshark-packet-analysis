@@ -1,11 +1,11 @@
-# wireshark-packet-analysis
+wireshark-packet-analysis
 Network traffic analysis and protocol investigation using Wireshark.
 # Wireshark Packet Analysis Project
 
 ## What this Project Does
 This project demonstrates the collection, protocol inspection, and structural analysis of live network traffic using **Wireshark**. By applying targeted display filters and evaluating conversation statistics, I tracked communications across local network interfaces (`Ethernet0` and `Ethernet1`) to evaluate packet structures, domain name resolutions, and transport-layer behaviors.
 
-##Why it is Useful
+## Why it is Useful
 Understanding how raw network packets interact is the foundation of network administration, troubleshooting, and basic system audits. This project highlights my practical ability to use Wireshark to cut through background network noise, isolate specific protocols, and read structural packet frames to confirm whether applications are communicating successfully and securely.
 
 ## How to Get Started
